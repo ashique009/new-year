@@ -6,7 +6,6 @@ import { soundEngine } from './audio/SoundEngine';
 import { FireworksEngine, FireworksHandle } from './components/FireworksEngine';
 import { ConfettiSystem, ConfettiHandle } from './components/ConfettiSystem';
 import { PartyPopper } from './components/PartyPopper';
-import { MusicController } from './components/MusicController';
 import { HeroExperience } from './components/HeroExperience';
 import { PersonalizedGreeting } from './components/PersonalizedGreeting';
 import { CelebrationMessage } from './components/CelebrationMessage';
@@ -22,7 +21,6 @@ export function App() {
   const toastTimerRef = useRef<number | null>(null);
   const finaleTriggeredRef = useRef(false);
 
-  const [isSoundOn, setIsSoundOn] = useState(true);
   const [popperBurstKey, setPopperBurstKey] = useState(0);
   const [celebratedCount, setCelebratedCount] = useState(0);
   const [isFinaleActive, setIsFinaleActive] = useState(false);
@@ -54,11 +52,6 @@ export function App() {
         window.clearTimeout(toastTimerRef.current);
       }
     };
-  }, []);
-
-  const handleToggleSound = useCallback(() => {
-    const enabled = soundEngine.toggleMute();
-    setIsSoundOn(enabled);
   }, []);
 
   const handleOpeningSalvo = useCallback(() => {
@@ -183,9 +176,6 @@ export function App() {
       {/* Combined Gold Light Reflection & Cinematic Vignette */}
       <div className="cinematic-vignette" aria-hidden="true" />
 
-      {/* Floating SFX Audio Controller */}
-      <MusicController isSoundOn={isSoundOn} onToggle={handleToggleSound} />
-
       {/* Floating Celebration Toast */}
       <AnimatePresence>
         {toastMessage && (
@@ -215,7 +205,7 @@ export function App() {
               fontWeight: 500,
               letterSpacing: '0.02em',
               whiteSpace: 'nowrap',
-              maxWidth: 'calc(100vw - 2rem)',
+              maxWidth: 'calc(100vw - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right))',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               boxShadow: '0 12px 32px rgba(0, 0, 0, 0.72)',
@@ -255,7 +245,8 @@ export function App() {
           zIndex: 30,
           display: 'flex',
           justifyContent: 'center',
-          padding: '2.25rem 1rem max(2.5rem, env(safe-area-inset-bottom))',
+          padding:
+            '2rem max(1rem, env(safe-area-inset-right)) max(2.5rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left))',
         }}
       >
         <a

@@ -24,18 +24,29 @@ html {
   background-color: var(--bg-obsidian);
   color: var(--text-ivory);
   overflow-x: hidden;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
   margin: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100dvh;
   background-color: var(--bg-obsidian);
   color: var(--text-ivory);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 .celebration-surface {
@@ -146,7 +157,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  padding: 1.15rem 2.4rem;
+  padding: clamp(0.9rem, 2.8vw, 1.15rem) clamp(1.3rem, 5vw, 2.4rem);
+  max-width: 100%;
   border-radius: 9999px;
   border: 1px solid rgba(255, 243, 196, 0.65);
   background: linear-gradient(
@@ -160,8 +172,8 @@ body {
   color: #140f05;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(0.95rem, 2.8vw, 1.15rem);
-  letter-spacing: 0.16em;
+  font-size: clamp(0.85rem, 2.8vw, 1.15rem);
+  letter-spacing: clamp(0.08em, 0.4vw, 0.16em);
   text-transform: uppercase;
   cursor: pointer;
   box-shadow:
@@ -189,15 +201,16 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  padding: 0.82rem 1.65rem;
+  padding: clamp(0.75rem, 2.4vw, 0.82rem) clamp(1.2rem, 4vw, 1.65rem);
+  max-width: 100%;
   border-radius: 9999px;
   border: 1px solid rgba(212, 175, 55, 0.5);
   background: rgba(16, 12, 7, 0.9);
   color: #f7e7ce;
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: clamp(0.74rem, 2.2vw, 0.8rem);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: clamp(0.08em, 0.3vw, 0.14em);
   text-transform: uppercase;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
@@ -240,30 +253,10 @@ body {
   margin-inline: auto;
 }
 
-@keyframes pulseRing {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.7;
-  }
-  70% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.35);
-    opacity: 0;
-  }
-}
-
-.music-pulse-ring {
-  animation: pulseRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .music-pulse-ring,
   .luxury-card::before {
     animation: none;
   }

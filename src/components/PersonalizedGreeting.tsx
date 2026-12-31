@@ -41,7 +41,10 @@ export const PersonalizedGreeting = memo(function PersonalizedGreeting({
       style={{
         position: 'relative',
         zIndex: 10,
-        padding: '4.5rem 1.25rem',
+        paddingTop: 'clamp(3rem, 7vh, 4.5rem)',
+        paddingBottom: 'clamp(3rem, 7vh, 4.5rem)',
+        paddingLeft: 'max(1.25rem, env(safe-area-inset-left))',
+        paddingRight: 'max(1.25rem, env(safe-area-inset-right))',
         display: 'flex',
         justifyContent: 'center',
       }}
@@ -56,7 +59,7 @@ export const PersonalizedGreeting = memo(function PersonalizedGreeting({
           maxWidth: '700px',
           width: '100%',
           borderRadius: '28px',
-          padding: 'clamp(2.2rem, 6vw, 3.8rem) clamp(1.4rem, 5vw, 3.2rem)',
+          padding: 'clamp(1.85rem, 5.5vw, 3.8rem) clamp(1.15rem, 5vw, 3.2rem)',
           textAlign: 'center',
         }}
       >

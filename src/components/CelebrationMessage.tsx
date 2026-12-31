@@ -15,7 +15,10 @@ export const CelebrationMessage = memo(function CelebrationMessage() {
       style={{
         position: 'relative',
         zIndex: 10,
-        padding: '5rem 1.25rem',
+        paddingTop: 'clamp(3.25rem, 8vh, 5rem)',
+        paddingBottom: 'clamp(3.25rem, 8vh, 5rem)',
+        paddingLeft: 'max(1.25rem, env(safe-area-inset-left))',
+        paddingRight: 'max(1.25rem, env(safe-area-inset-right))',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -46,8 +49,8 @@ export const CelebrationMessage = memo(function CelebrationMessage() {
               style={{
                 fontFamily: 'var(--font-display)',
                 fontWeight: 700,
-                fontSize: 'clamp(1.65rem, 5.8vw, 3.1rem)',
-                letterSpacing: '0.1em',
+                fontSize: 'clamp(1.22rem, 5.2vw, 3.1rem)',
+                letterSpacing: 'clamp(0.05em, 0.2vw, 0.1em)',
                 lineHeight: 1.2,
               }}
             >

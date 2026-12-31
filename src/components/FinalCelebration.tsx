@@ -36,7 +36,10 @@ export const FinalCelebration = memo(function FinalCelebration({
         position: 'relative',
         zIndex: 10,
         minHeight: '92dvh',
-        padding: '5rem 1.25rem 6rem',
+        paddingTop: 'clamp(3.5rem, 8vh, 5rem)',
+        paddingBottom: 'clamp(4rem, 9vh, 6rem)',
+        paddingLeft: 'max(1.25rem, env(safe-area-inset-left))',
+        paddingRight: 'max(1.25rem, env(safe-area-inset-right))',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -86,9 +89,9 @@ export const FinalCelebration = memo(function FinalCelebration({
           style={{
             fontFamily: 'var(--font-display)',
             fontWeight: 900,
-            fontSize: 'clamp(2.2rem, 8.2vw, 4.7rem)',
+            fontSize: 'clamp(1.75rem, 7.6vw, 4.7rem)',
             lineHeight: 1.12,
-            letterSpacing: '0.09em',
+            letterSpacing: 'clamp(0.05em, 0.2vw, 0.09em)',
             margin: '0 0 2rem',
           }}
         >

@@ -230,7 +230,10 @@ export const HeroExperience = memo(function HeroExperience({
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 'clamp(3.2rem, 5vh, 5rem) 1.25rem 8.5rem',
+        paddingTop: 'max(clamp(1.5rem, 5.5vh, 5rem), env(safe-area-inset-top))',
+        paddingBottom: 'max(clamp(6.75rem, 14vh, 8.5rem), calc(env(safe-area-inset-bottom) + 6rem))',
+        paddingLeft: 'max(1.25rem, env(safe-area-inset-left))',
+        paddingRight: 'max(1.25rem, env(safe-area-inset-right))',
         textAlign: 'center',
         overflow: 'hidden',
       }}
@@ -310,10 +313,10 @@ export const HeroExperience = memo(function HeroExperience({
             border: '1px solid rgba(212, 175, 55, 0.35)',
             background: 'rgba(18, 14, 8, 0.75)',
             color: '#F7E7CE',
-            fontSize: '0.72rem',
-            letterSpacing: '0.26em',
+            fontSize: 'clamp(0.64rem, 2.2vw, 0.72rem)',
+            letterSpacing: 'clamp(0.16em, 0.5vw, 0.26em)',
             textTransform: 'uppercase',
-            marginBottom: '1.5rem',
+            marginBottom: 'clamp(0.9rem, 2.5vh, 1.5rem)',
           }}
         >
           <Sparkles size={13} color="#D4AF37" />
@@ -333,9 +336,9 @@ export const HeroExperience = memo(function HeroExperience({
           style={{
             fontFamily: 'var(--font-display)',
             fontWeight: 800,
-            fontSize: 'clamp(2.25rem, 8.5vw, 5.2rem)',
+            fontSize: 'clamp(1.75rem, 7.8vw, 5.2rem)',
             lineHeight: 1.08,
-            letterSpacing: '0.12em',
+            letterSpacing: 'clamp(0.06em, 0.25vw, 0.12em)',
             margin: 0,
           }}
         >
@@ -354,10 +357,10 @@ export const HeroExperience = memo(function HeroExperience({
           style={{
             fontFamily: 'var(--font-display)',
             fontWeight: 900,
-            fontSize: 'clamp(4.8rem, 22vw, 11.5rem)',
+            fontSize: 'clamp(4.1rem, 20vw, 11.5rem)',
             lineHeight: 0.95,
             letterSpacing: '0.06em',
-            margin: '0.2rem 0 1.2rem',
+            margin: '0.15rem 0 clamp(0.75rem, 2.2vh, 1.2rem)',
             userSelect: 'none',
           }}
         >
@@ -369,17 +372,17 @@ export const HeroExperience = memo(function HeroExperience({
           animate={{ opacity: stage >= 5 ? 1 : 0, y: stage >= 5 ? 0 : 16 }}
           transition={{ duration: 1.0, ease: 'easeOut' }}
         >
-          <div className="gold-divider" style={{ marginBottom: '1.4rem' }} />
+          <div className="gold-divider" style={{ marginBottom: 'clamp(0.85rem, 2.4vh, 1.4rem)' }} />
           <p
             className="champagne-glow"
             style={{
               fontFamily: 'var(--font-editorial)',
               fontStyle: 'italic',
               fontWeight: 500,
-              fontSize: 'clamp(1.25rem, 4.2vw, 2rem)',
+              fontSize: 'clamp(1.08rem, 3.8vw, 2rem)',
               color: '#F7E7CE',
               letterSpacing: '0.04em',
-              margin: '0 auto 1.6rem',
+              margin: '0 auto clamp(0.9rem, 2.4vh, 1.6rem)',
               maxWidth: '34rem',
             }}
           >
@@ -391,10 +394,10 @@ export const HeroExperience = memo(function HeroExperience({
             style={{
               color: 'rgba(247, 231, 206, 0.58)',
               fontFamily: 'var(--font-sans)',
-              fontSize: '0.7rem',
-              letterSpacing: '0.2em',
+              fontSize: 'clamp(0.62rem, 2.1vw, 0.7rem)',
+              letterSpacing: 'clamp(0.12em, 0.4vw, 0.2em)',
               textTransform: 'uppercase',
-              margin: '0 auto 0.75rem',
+              margin: '0 auto 0.5rem',
             }}
           >
             Tap for fireworks • Hold for grand burst
@@ -425,12 +428,13 @@ export const HeroExperience = memo(function HeroExperience({
               right: 0,
               marginInline: 'auto',
               width: 'fit-content',
+              maxWidth: 'calc(100vw - 2rem)',
               zIndex: 35,
               display: 'inline-flex',
               flexDirection: 'column',
               alignItems: 'center',
               gap: '0.2rem',
-              padding: '0.6rem 1.4rem',
+              padding: 'clamp(0.45rem, 1.4vh, 0.6rem) clamp(1rem, 4vw, 1.4rem)',
               borderRadius: '18px',
               border: '1px solid rgba(212, 175, 55, 0.42)',
               background: 'rgba(10, 8, 5, 0.86)',
