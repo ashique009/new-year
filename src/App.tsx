@@ -22,7 +22,7 @@ export function App() {
   const toastTimerRef = useRef<number | null>(null);
   const finaleTriggeredRef = useRef(false);
 
-  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [isSoundOn, setIsSoundOn] = useState(true);
   const [popperBurstKey, setPopperBurstKey] = useState(0);
   const [celebratedCount, setCelebratedCount] = useState(0);
   const [isFinaleActive, setIsFinaleActive] = useState(false);
@@ -56,9 +56,9 @@ export function App() {
     };
   }, []);
 
-  const handleToggleMusic = useCallback(() => {
-    const playing = soundEngine.toggleMusic();
-    setIsMusicPlaying(playing);
+  const handleToggleSound = useCallback(() => {
+    const enabled = soundEngine.toggleMute();
+    setIsSoundOn(enabled);
   }, []);
 
   const handleOpeningSalvo = useCallback(() => {
@@ -77,15 +77,11 @@ export function App() {
     fireworksRef.current?.launchGrandCelebration();
     confettiRef.current?.fireCannons();
     confettiRef.current?.burstCenter();
-    setPopperBurstKey((k) => k + 1);
-    setCelebratedCount((c) => c + 1);
-    showToast('🎆 Happy New Year 2027! Let the celebration shine!');
-    if (!soundEngine.getMusicState().playing) {
-      window.setTimeout(() => {
-        const started = soundEngine.startMusic();
-        setIsMusicPlaying(started);
-      }, 45);
-    }
+    requestAnimationFrame(() => {
+      setPopperBurstKey((k) => k + 1);
+      setCelebratedCount((c) => c + 1);
+      showToast('🎆 Happy New Year 2027! Let the celebration shine!');
+    });
   }, [showToast]);
 
   const handleEnterFinale = useCallback((inView: boolean) => {
@@ -187,8 +183,8 @@ export function App() {
       {/* Combined Gold Light Reflection & Cinematic Vignette */}
       <div className="cinematic-vignette" aria-hidden="true" />
 
-      {/* Floating Audio Controller */}
-      <MusicController isPlaying={isMusicPlaying} onToggle={handleToggleMusic} />
+      {/* Floating SFX Audio Controller */}
+      <MusicController isSoundOn={isSoundOn} onToggle={handleToggleSound} />
 
       {/* Floating Celebration Toast */}
       <AnimatePresence>

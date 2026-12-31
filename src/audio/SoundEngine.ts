@@ -1,34 +1,33 @@
 /**
- * Original Web Audio API Soundtrack & Celebration SFX Engine.
- * Optimized for low-end mobile: fast xorshift noise buffer, voice limiting,
- * and automatic suspend/resume on backgrounding.
+ * Web Audio API Celebration SFX Engine.
+ * Zero background music — only crisp firework launches, explosions,
+ * confetti poppers, and celebration fanfare SFX.
+ * Idle pre-allocation (strictly suspended) eliminates first-tap audio spikes.
  */
 
 const MAX_SFX_VOICES = 10;
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
 
   private isMuted = false;
-  private isMusicPlaying = false;
-  private musicTimer: number | null = null;
-  private chordStep = 0;
   private activeSfxVoices = 0;
 
   constructor() {
     if (typeof window !== 'undefined') {
-      // Pre-allocate suspended AudioContext during idle time (zero audio output, respects autoplay)
       const prewarm = () => {
         if (!this.ctx) {
           this.initGraph();
         }
       };
       if ('requestIdleCallback' in window) {
-        (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(prewarm, { timeout: 1800 });
+        (
+          window as Window & {
+            requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+          }
+        ).requestIdleCallback(prewarm, { timeout: 1800 });
       } else {
         setTimeout(prewarm, 1200);
       }
@@ -37,22 +36,8 @@ class SoundEngine {
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
         if (!this.ctx) return;
-        if (document.hidden) {
-          if (this.musicTimer !== null) {
-            window.clearTimeout(this.musicTimer);
-            this.musicTimer = null;
-          }
-          if (this.ctx.state === 'running') {
-            void this.ctx.suspend();
-          }
-        } else {
-          if (this.ctx.state === 'suspended' && this.isMusicPlaying) {
-            void this.ctx.resume().then(() => {
-              if (this.isMusicPlaying && this.musicTimer === null) {
-                this.scheduleNextBar();
-              }
-            });
-          }
+        if (document.hidden && this.ctx.state === 'running') {
+          void this.ctx.suspend();
         }
       });
     }
@@ -68,17 +53,9 @@ class SoundEngine {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx({ latencyHint: 'playback' });
 
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.isMuted ? 0 : 0.85;
-      this.masterGain.connect(this.ctx.destination);
-
-      this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = 0.0001;
-      this.musicGain.connect(this.masterGain);
-
       this.sfxGain = this.ctx.createGain();
-      this.sfxGain.gain.value = 0.75;
-      this.sfxGain.connect(this.masterGain);
+      this.sfxGain.gain.value = this.isMuted ? 0 : 0.78;
+      this.sfxGain.connect(this.ctx.destination);
 
       this.noiseBuffer = this.createNoiseBuffer(this.ctx);
       return this.ctx;
@@ -101,7 +78,6 @@ class SoundEngine {
     const length = Math.floor(ctx.sampleRate * 0.55);
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    // Fast xorshift32 PRNG avoids ~72k Math.random() calls on first interaction
     let seed = 0x12345678;
     const inv = 1 / 2147483648;
     for (let i = 0; i < length; i++) {
@@ -117,130 +93,28 @@ class SoundEngine {
     this.ensureContext();
   }
 
-  public getMusicState(): { playing: boolean; muted: boolean } {
-    return { playing: this.isMusicPlaying, muted: this.isMuted };
+  public isSoundEnabled(): boolean {
+    return !this.isMuted;
   }
 
-  public startMusic(): boolean {
+  public toggleMute(): boolean {
+    this.isMuted = !this.isMuted;
     const ctx = this.ensureContext();
-    if (!ctx || !this.musicGain) return false;
-
-    if (this.isMusicPlaying) {
-      if (this.isMuted) this.setMuted(false);
-      return true;
+    if (ctx && this.sfxGain) {
+      const now = ctx.currentTime;
+      this.sfxGain.gain.cancelScheduledValues(now);
+      this.sfxGain.gain.setTargetAtTime(this.isMuted ? 0.0001 : 0.78, now, 0.08);
     }
-
-    this.isMuted = false;
-    this.isMusicPlaying = true;
-
-    const now = ctx.currentTime;
-    if (this.masterGain) {
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(0.85, now, 0.15);
-    }
-    this.musicGain.gain.cancelScheduledValues(now);
-    this.musicGain.gain.setTargetAtTime(0.32, now, 0.8);
-
-    this.scheduleNextBar();
-    return true;
-  }
-
-  public stopMusic(): void {
-    this.isMusicPlaying = false;
-    if (this.musicTimer !== null) {
-      window.clearTimeout(this.musicTimer);
-      this.musicTimer = null;
-    }
-    if (this.ctx && this.musicGain) {
-      const now = this.ctx.currentTime;
-      this.musicGain.gain.cancelScheduledValues(now);
-      this.musicGain.gain.setTargetAtTime(0.0001, now, 0.35);
-    }
-  }
-
-  public toggleMusic(): boolean {
-    if (!this.isMusicPlaying) {
-      return this.startMusic();
-    }
-    this.stopMusic();
-    return false;
+    return !this.isMuted;
   }
 
   public setMuted(muted: boolean): void {
     this.isMuted = muted;
-    if (this.ctx && this.masterGain) {
+    if (this.ctx && this.sfxGain) {
       const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(muted ? 0.0001 : 0.85, now, 0.15);
+      this.sfxGain.gain.cancelScheduledValues(now);
+      this.sfxGain.gain.setTargetAtTime(muted ? 0.0001 : 0.78, now, 0.08);
     }
-  }
-
-  private scheduleNextBar(): void {
-    if (!this.isMusicPlaying || !this.ctx || !this.musicGain || document.hidden) return;
-
-    const chords = [
-      [174.61, 261.63, 329.63, 392.0, 523.25], // Fmaj9
-      [164.81, 261.63, 329.63, 392.0, 493.88], // Cmaj7/E
-      [196.0, 293.66, 329.63, 440.0, 587.33],  // G6
-      [220.0, 261.63, 329.63, 392.0, 493.88],  // Am9
-    ];
-
-    const barDuration = 3.6;
-    const chord = chords[this.chordStep % chords.length];
-    this.chordStep++;
-
-    const now = this.ctx.currentTime;
-
-    chord.slice(0, 4).forEach((freq, idx) => {
-      if (!this.ctx || !this.musicGain) return;
-      const osc = this.ctx.createOscillator();
-      const filter = this.ctx.createBiquadFilter();
-      const gain = this.ctx.createGain();
-
-      osc.type = idx === 0 ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime((idx - 1.5) * 4, now);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(750, now);
-      filter.frequency.linearRampToValueAtTime(1350, now + barDuration * 0.5);
-      filter.frequency.linearRampToValueAtTime(700, now + barDuration);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.08, now + 0.9);
-      gain.gain.setValueAtTime(idx === 0 ? 0.13 : 0.075, now + barDuration - 0.9);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + barDuration + 0.4);
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.musicGain);
-
-      osc.start(now);
-      osc.stop(now + barDuration + 0.5);
-    });
-
-    const arpNotes = [chord[2] * 2, chord[3] * 2, chord[4] * 2, chord[1] * 4];
-    arpNotes.forEach((freq, i) => {
-      if (!this.ctx || !this.musicGain) return;
-      const t = now + i * 0.85 + 0.15;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, t);
-
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.045, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-
-      osc.connect(gain);
-      gain.connect(this.musicGain);
-      osc.start(t);
-      osc.stop(t + 1.5);
-    });
-
-    this.musicTimer = window.setTimeout(() => {
-      this.scheduleNextBar();
-    }, barDuration * 1000);
   }
 
   private trackVoice(node: AudioScheduledSourceNode): void {
