@@ -1,0 +1,283 @@
+:root {
+  --bg-obsidian: #050505;
+  --bg-charcoal: #0c0a07;
+  --gold-metallic: #d4af37;
+  --gold-champagne: #f7e7ce;
+  --gold-bright: #fff3c4;
+  --gold-amber: #b8860b;
+  --gold-deep: #6e5010;
+  --text-ivory: #f6eed8;
+  --text-muted: rgba(246, 238, 216, 0.72);
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-obsidian);
+  color: var(--text-ivory);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.celebration-surface {
+  touch-action: manipulation;
+}
+
+.no-select-interactive {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* Luxury 3D Metallic Gold Typography (single lightweight drop-shadow for smooth scroll) */
+.gold-metallic-text {
+  background: linear-gradient(
+    180deg,
+    #fff9e2 0%,
+    #f7e7ce 22%,
+    #d4af37 50%,
+    #9e7619 76%,
+    #f2d57e 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(212, 175, 55, 0.32));
+}
+
+.gold-3d-year {
+  background: linear-gradient(
+    175deg,
+    #ffffff 0%,
+    #fff2c6 18%,
+    #e5c158 46%,
+    #996d12 72%,
+    #f5d77f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 32px rgba(212, 175, 55, 0.42));
+}
+
+.champagne-glow {
+  text-shadow: 0 0 24px rgba(247, 231, 206, 0.36);
+}
+
+/* Luxury Gold Glass Card — no expensive backdrop-filter over animated canvases */
+@keyframes goldBorderShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.luxury-card {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(20, 16, 9, 0.92) 0%,
+    rgba(7, 6, 4, 0.96) 100%
+  );
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 243, 196, 0.22);
+  overflow: hidden;
+}
+
+.luxury-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    rgba(212, 175, 55, 0.15),
+    rgba(255, 243, 196, 0.52),
+    rgba(212, 175, 55, 0.15),
+    rgba(247, 231, 206, 0.42)
+  );
+  background-size: 250% 250%;
+  animation: goldBorderShift 8s ease infinite;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Shimmering Premium Celebrate Button */
+.celebrate-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.15rem 2.4rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 243, 196, 0.65);
+  background: linear-gradient(
+    135deg,
+    #b6891a 0%,
+    #e9ca6a 32%,
+    #fff1b8 50%,
+    #d4af37 72%,
+    #9f7314 100%
+  );
+  color: #140f05;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(0.95rem, 2.8vw, 1.15rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 10px 32px rgba(212, 175, 55, 0.4),
+    inset 0 2px 4px rgba(255, 255, 255, 0.65);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.celebrate-btn:hover {
+  transform: translateY(-2px) scale(1.025);
+  box-shadow:
+    0 14px 42px rgba(212, 175, 55, 0.56),
+    inset 0 2px 6px rgba(255, 255, 255, 0.8);
+}
+
+.celebrate-btn:active {
+  transform: scale(0.97);
+}
+
+.secondary-gold-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.82rem 1.65rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  background: rgba(16, 12, 7, 0.9);
+  color: #f7e7ce;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.secondary-gold-btn:hover {
+  border-color: rgba(255, 243, 196, 0.8);
+  background: rgba(28, 21, 11, 0.95);
+}
+
+/* Combined Vignette + Subtle Gold Light Reflection in a single lightweight fixed layer */
+.cinematic-vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background:
+    radial-gradient(circle at 18% 22%, rgba(212, 175, 55, 0.07), transparent 42%),
+    radial-gradient(circle at 82% 74%, rgba(247, 231, 206, 0.05), transparent 46%),
+    radial-gradient(
+      circle at 50% 45%,
+      transparent 45%,
+      rgba(5, 5, 5, 0.52) 85%,
+      rgba(2, 2, 2, 0.86) 100%
+    );
+}
+
+.gold-divider {
+  width: min(220px, 55vw);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.75) 50%,
+    transparent 100%
+  );
+  margin-inline: auto;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.music-pulse-ring {
+  animation: pulseRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .music-pulse-ring,
+  .luxury-card::before {
+    animation: none;
+  }
+}
+
+.instagram-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(247, 231, 206, 0.46);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9999px;
+  transition: color 0.2s ease, opacity 0.2s ease;
+  touch-action: manipulation;
+}
+
+.instagram-credit:hover {
+  color: rgba(247, 231, 206, 0.88);
+}
