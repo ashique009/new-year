@@ -34,8 +34,8 @@ export const CelebrationMessage = memo(function CelebrationMessage() {
           {STAGGERED_LINES.map((line, index) => (
             <motion.div
               key={line}
-              initial={{ opacity: 0, y: 28, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{
                 duration: 0.85,

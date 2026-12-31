@@ -590,17 +590,11 @@ export const FireworksEngine = memo(
       });
 
       let lastAutoLaunch = performance.now();
+      let hadActiveLastFrame = false;
 
       const unsubscribe = animationScheduler.subscribe((now) => {
         const { w, h } = sizeRef.current;
         if (!w || !h) return;
-
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-        ctx.fillRect(0, 0, w, h);
-
-        ctx.globalCompositeOperation = 'lighter';
 
         const interval =
           (device.prefersReducedMotion ? 3200 : device.isMobile ? 1600 : 1200) /
@@ -620,8 +614,37 @@ export const FireworksEngine = memo(
           }
         }
 
-        // Update & draw pooled rockets
         const rockets = rocketPoolRef.current;
+        const sparks = sparkPoolRef.current;
+        let hasActive = false;
+        for (let i = 0; i < ROCKET_POOL_SIZE; i++) {
+          if (rockets[i].active) {
+            hasActive = true;
+            break;
+          }
+        }
+        if (!hasActive) {
+          for (let i = 0; i < SPARK_POOL_SIZE; i++) {
+            if (sparks[i].active) {
+              hasActive = true;
+              break;
+            }
+          }
+        }
+
+        if (!hasActive && !hadActiveLastFrame) {
+          return;
+        }
+        hadActiveLastFrame = hasActive;
+
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Update & draw pooled rockets
         ctx.strokeStyle = 'rgba(247, 231, 206, 0.65)';
         ctx.lineWidth = 2;
 
@@ -660,7 +683,6 @@ export const FireworksEngine = memo(
         }
 
         // Update pooled sparks and batch draw by palette color to minimize Canvas state changes
-        const sparks = sparkPoolRef.current;
         for (let cIdx = 0; cIdx < GOLD_PALETTE.length; cIdx++) {
           const color = GOLD_PALETTE[cIdx];
           ctx.strokeStyle = color;

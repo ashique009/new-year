@@ -17,24 +17,46 @@ export const HeroExperience = memo(function HeroExperience({
   onOpeningSalvo,
   onExploreClick,
 }: HeroExperienceProps) {
+  const heroRef = useRef<HTMLElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const isHeroVisibleRef = useRef(true);
   const [stage, setStage] = useState(0);
   const [hasScrolled, setHasScrolled] = useState(() =>
     typeof window !== 'undefined' ? window.scrollY > 40 : false
   );
   const salvoTriggeredRef = useRef(false);
 
-  // Hide scroll discovery indicator once the visitor starts scrolling (one-shot listener)
+  // Batch scroll-hide state update with requestAnimationFrame
   useEffect(() => {
     if (hasScrolled) return;
+    let scheduled = false;
     const onScroll = () => {
-      if (window.scrollY > 40) {
-        setHasScrolled(true);
-      }
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        scheduled = false;
+        if (window.scrollY > 40) {
+          setHasScrolled(true);
+        }
+      });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [hasScrolled]);
+
+  // Suspend Three.js WebGL rendering when #hero is scrolled outside the viewport
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isHeroVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Staged cinematic opening sequence
   useEffect(() => {
@@ -169,15 +191,19 @@ export const HeroExperience = memo(function HeroExperience({
     });
 
     const startTime = performance.now();
-    const unsubscribe = animationScheduler.subscribe((now) => {
-      const elapsed = (now - startTime) * 0.001;
-      if (!device.prefersReducedMotion) {
-        points.rotation.y = elapsed * 0.025;
-        points.rotation.x = Math.sin(elapsed * 0.15) * 0.04;
-        points.position.y = Math.sin(elapsed * 0.35) * 6;
-      }
-      renderer.render(scene, camera);
-    });
+    const unsubscribe = animationScheduler.subscribe(
+      (now) => {
+        if (!isHeroVisibleRef.current) return;
+        const elapsed = (now - startTime) * 0.001;
+        if (!device.prefersReducedMotion) {
+          points.rotation.y = elapsed * 0.025;
+          points.rotation.x = Math.sin(elapsed * 0.15) * 0.04;
+          points.position.y = Math.sin(elapsed * 0.35) * 6;
+        }
+        renderer.render(scene, camera);
+      },
+      { pauseDuringMobileScroll: true }
+    );
 
     return () => {
       unsubscribe();
@@ -195,6 +221,7 @@ export const HeroExperience = memo(function HeroExperience({
 
   return (
     <section
+      ref={heroRef}
       id="hero"
       style={{
         position: 'relative',
@@ -208,7 +235,7 @@ export const HeroExperience = memo(function HeroExperience({
         overflow: 'hidden',
       }}
     >
-      {/* 3D WebGL Golden Starfield */}
+      {/* 3D WebGL Golden Starfield (scoped to #hero so offscreen sections have zero WebGL overdraw) */}
       <motion.div
         ref={mountRef}
         initial={{ opacity: 0 }}
@@ -216,7 +243,7 @@ export const HeroExperience = memo(function HeroExperience({
         transition={{ duration: 1.6, ease: 'easeOut' }}
         aria-hidden="true"
         style={{
-          position: 'fixed',
+          position: 'absolute',
           inset: 0,
           zIndex: 1,
           pointerEvents: 'none',

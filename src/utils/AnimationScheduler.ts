@@ -2,22 +2,44 @@ import { adaptivePerformance } from './AdaptivePerformanceEngine';
 
 type TickCallback = (now: number, dt: number) => void;
 
+export interface SubscribeOptions {
+  pauseDuringMobileScroll?: boolean;
+}
+
+interface SubscriberEntry {
+  cb: TickCallback;
+  pauseDuringMobileScroll: boolean;
+}
+
 /**
  * Single shared requestAnimationFrame scheduler with adaptive frame pacing,
- * runtime frame-time telemetry, and visibility-aware pause/resume.
+ * runtime frame-time telemetry, mobile scroll-aware yielding, and visibility pause.
  */
 class AnimationScheduler {
-  private subscribers = new Set<TickCallback>();
+  private subscribers = new Set<SubscriberEntry>();
   private rafId: number | null = null;
   private lastTickTime = 0;
   private lastFrameCheck = 0;
   private minFrameInterval = 0;
+  private isMobile = false;
+  private scrollActiveUntil = 0;
 
   constructor() {
+    this.isMobile = adaptivePerformance.getProfile().isMobile;
     this.syncInterval(adaptivePerformance.getSettings().targetFps);
     adaptivePerformance.subscribe((settings) => {
       this.syncInterval(settings.targetFps);
     });
+
+    if (typeof window !== 'undefined') {
+      const markScrolling = () => {
+        if (this.isMobile) {
+          this.scrollActiveUntil = performance.now() + 140;
+        }
+      };
+      window.addEventListener('scroll', markScrolling, { passive: true });
+      window.addEventListener('touchmove', markScrolling, { passive: true });
+    }
 
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -49,8 +71,13 @@ class AnimationScheduler {
       if (this.minFrameInterval === 0 || sinceLastTick >= this.minFrameInterval * 0.9) {
         const dt = Math.min(sinceLastTick || 16.67, 50);
         this.lastTickTime = now;
-        for (const cb of this.subscribers) {
-          cb(now, dt);
+        const isMobileScrolling = this.isMobile && now < this.scrollActiveUntil;
+
+        for (const entry of this.subscribers) {
+          if (isMobileScrolling && entry.pauseDuringMobileScroll) {
+            continue;
+          }
+          entry.cb(now, dt);
         }
       }
     } else {
@@ -61,8 +88,12 @@ class AnimationScheduler {
     this.rafId = requestAnimationFrame(this.loop);
   };
 
-  public subscribe(cb: TickCallback): () => void {
-    this.subscribers.add(cb);
+  public subscribe(cb: TickCallback, options: SubscribeOptions = {}): () => void {
+    const entry: SubscriberEntry = {
+      cb,
+      pauseDuringMobileScroll: Boolean(options.pauseDuringMobileScroll),
+    };
+    this.subscribers.add(entry);
     if (this.rafId === null) {
       const now = performance.now();
       this.lastTickTime = now;
@@ -71,7 +102,7 @@ class AnimationScheduler {
     }
 
     return () => {
-      this.subscribers.delete(cb);
+      this.subscribers.delete(entry);
       if (this.subscribers.size === 0 && this.rafId !== null) {
         cancelAnimationFrame(this.rafId);
         this.rafId = null;
