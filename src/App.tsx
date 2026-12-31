@@ -73,10 +73,6 @@ export function App() {
 
   const handleCelebrate = useCallback(() => {
     soundEngine.unlock();
-    if (!soundEngine.getMusicState().playing) {
-      const started = soundEngine.startMusic();
-      setIsMusicPlaying(started);
-    }
     soundEngine.playCelebrationFanfare();
     fireworksRef.current?.launchGrandCelebration();
     confettiRef.current?.fireCannons();
@@ -84,6 +80,12 @@ export function App() {
     setPopperBurstKey((k) => k + 1);
     setCelebratedCount((c) => c + 1);
     showToast('🎆 Happy New Year 2027! Let the celebration shine!');
+    if (!soundEngine.getMusicState().playing) {
+      window.setTimeout(() => {
+        const started = soundEngine.startMusic();
+        setIsMusicPlaying(started);
+      }, 45);
+    }
   }, [showToast]);
 
   const handleEnterFinale = useCallback((inView: boolean) => {

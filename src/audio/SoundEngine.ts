@@ -20,6 +20,20 @@ class SoundEngine {
   private activeSfxVoices = 0;
 
   constructor() {
+    if (typeof window !== 'undefined') {
+      // Pre-allocate suspended AudioContext during idle time (zero audio output, respects autoplay)
+      const prewarm = () => {
+        if (!this.ctx) {
+          this.initGraph();
+        }
+      };
+      if ('requestIdleCallback' in window) {
+        (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(prewarm, { timeout: 1800 });
+      } else {
+        setTimeout(prewarm, 1200);
+      }
+    }
+
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
         if (!this.ctx) return;
@@ -44,9 +58,10 @@ class SoundEngine {
     }
   }
 
-  private ensureContext(): AudioContext | null {
+  private initGraph(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    if (!this.ctx) {
+    if (this.ctx) return this.ctx;
+    try {
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -66,12 +81,20 @@ class SoundEngine {
       this.sfxGain.connect(this.masterGain);
 
       this.noiseBuffer = this.createNoiseBuffer(this.ctx);
+      return this.ctx;
+    } catch {
+      return null;
     }
+  }
 
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+  private ensureContext(): AudioContext | null {
+    const ctx = this.initGraph();
+    if (!ctx) return null;
+
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
     }
-    return this.ctx;
+    return ctx;
   }
 
   private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
